@@ -14,6 +14,7 @@
     <RepositoryUrl>https://github.com/SkyDevLab/OpenERPBuilderKit</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>logo.png</PackageIcon>
 
     <IncludeContentInPack>true</IncludeContentInPack>
     <IncludeBuildOutput>false</IncludeBuildOutput>
@@ -25,6 +26,7 @@
 
   <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\docs\assets\logo.png" Pack="true" PackagePath="\" />
     <Content Include="..\..\LICENSE" Pack="true" PackagePath="content/" />
     <Content Include="override\.editorconfig" Pack="true" PackagePath="content/" />
     <Content Include="..\..\**"

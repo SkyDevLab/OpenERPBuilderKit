@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo.png" alt="OpenERPBuilderKit Logo" width="260" />
+</p>
+
 # OpenERPBuilderKit
 
 [![Status: Early Development](https://img.shields.io/badge/status-early%20development-orange.svg)](#project-status)
