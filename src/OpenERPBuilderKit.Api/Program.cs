@@ -1,0 +1,100 @@
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
+using OpenERPBuilderKit.Api.Health;
+using OpenERPBuilderKit.Api.Infrastructure;
+using OpenERPBuilderKit.Core.Modules;
+using OpenERPBuilderKit.Infrastructure.Modules;
+using OpenERPBuilderKit.Infrastructure.Persistence;
+using OpenERPBuilderKit.Modules.Identity;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Secrets mounted as files (Docker/Kubernetes secrets), e.g. a file named "Database__ConnectionString".
+// Optional: environment variables remain the primary production configuration source.
+builder.Configuration.AddKeyPerFile(
+    Environment.GetEnvironmentVariable("OPENERP_SECRETS_PATH") ?? "/run/secrets",
+    optional: true);
+
+// Logging
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+if (builder.Environment.IsDevelopment())
+{
+    builder.Logging.AddDebug();
+}
+
+// Exception handling & ProblemDetails
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+// OpenAPI
+builder.Services.AddOpenApi();
+
+// Database infrastructure (validates configuration and fails fast when it is missing)
+builder.Services.AddDatabaseInfrastructure(builder.Configuration);
+
+// Modules (explicit registration, no reflection scanning). Each module registers its own DbContext.
+builder.Services.AddModule<IdentityModule>(builder.Configuration);
+
+// Health checks: liveness never touches the database; readiness checks connectivity and pending migrations.
+builder.Services.AddHealthChecks()
+    .AddCheck("self", () => HealthCheckResult.Healthy("Application host is running."), tags: ["live"])
+    .AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
+
+var app = builder.Build();
+
+// Apply pending module migrations on startup when configured (development default).
+// Production applies migrations out-of-band with EF migration bundles or idempotent scripts.
+if (app.Services.GetRequiredService<IOptions<DatabaseOptions>>().Value.AutoMigrateOnStartup)
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<ModuleDatabaseMigrator>().MigrateAsync();
+}
+
+await app.InitializeModulesAsync();
+
+app.UseExceptionHandler();
+
+app.UseModuleMiddleware();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+
+// Health check endpoints
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = HealthCheckResponseWriter.WriteJsonResponseAsync
+});
+
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready"),
+    ResponseWriter = HealthCheckResponseWriter.WriteJsonResponseAsync
+});
+
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("live"),
+    ResponseWriter = HealthCheckResponseWriter.WriteJsonResponseAsync
+});
+
+// Root & module diagnostics
+app.MapGet("/", (IEnumerable<ModuleDescriptor> modules) => Results.Ok(new
+{
+    application = "OpenERPBuilderKit",
+    status = "Running",
+    modules = modules.Select(m => new { m.Name, m.DisplayName, version = m.Version.ToString() })
+}))
+.WithName("GetApplicationInfo")
+.WithTags("System");
+
+app.MapModuleEndpoints();
+
+app.Run();
+
+public partial class Program
+{
+}

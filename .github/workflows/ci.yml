@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # Ephemeral credentials for the CI-only service container below; never used outside this workflow.
+  PG_ADMIN: Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=ci_only_password
+
+jobs:
+  build-and-test:
+    name: Build, Format & Test (.NET 10, SQLite + PostgreSQL)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore OpenERPBuilderKit.sln
+
+      - name: Restore tools (dotnet-ef)
+        run: dotnet tool restore
+
+      - name: Verify code formatting
+        run: dotnet format OpenERPBuilderKit.sln --verify-no-changes --no-restore
+
+      - name: Build (Release)
+        run: dotnet build OpenERPBuilderKit.sln -c Release --no-restore
+
+      - name: Unit tests
+        run: dotnet test tests/OpenERPBuilderKit.Tests.Unit -c Release --no-build --logger "trx;LogFileName=unit.trx" --results-directory TestResults
+
+      - name: Architecture tests
+        run: dotnet test tests/OpenERPBuilderKit.Tests.Architecture -c Release --no-build --logger "trx;LogFileName=architecture.trx" --results-directory TestResults
+
+      - name: Integration tests (SQLite + PostgreSQL, PostgreSQL mandatory)
+        env:
+          OPENERP_TEST_POSTGRES_CONNECTION: ${{ env.PG_ADMIN }}
+          # A missing/unreachable PostgreSQL server fails the PostgreSQL tests instead of skipping them.
+          OPENERP_REQUIRE_POSTGRES_TESTS: 'true'
+        run: dotnet test tests/OpenERPBuilderKit.Tests.Integration -c Release --no-build --logger "trx;LogFileName=integration.trx" --results-directory TestResults
+
+      - name: Fail if any test was skipped
+        run: |
+          for suite in unit architecture integration; do
+            if [ ! -s "TestResults/$suite.trx" ]; then
+              echo "::error::TestResults/$suite.trx is missing; cannot prove that every test executed."
+              exit 1
+            fi
+          done
+          if grep -l 'outcome="NotExecuted"' TestResults/*.trx; then
+            echo "::error::Some tests were skipped. Required database tests must execute in CI."
+            exit 1
+          fi
+
+      # Every module DbContext with migrations is discovered from its model snapshot; no per-module steps.
+      - name: Generate migration artifacts (idempotent PostgreSQL scripts + bundles, all modules)
+        run: bash eng/ci/migrations.sh generate artifacts/migrations
+
+      - name: Validate migration artifacts on fresh databases (each applied twice)
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: ci_only_password
+        run: bash eng/ci/migrations.sh validate artifacts/migrations
+
+      - name: Upload migration artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: migrations
+          path: artifacts/migrations
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults

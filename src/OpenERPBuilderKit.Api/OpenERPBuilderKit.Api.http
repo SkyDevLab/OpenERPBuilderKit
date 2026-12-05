@@ -1,0 +1,6 @@
+@OpenERPBuilderKit.Api_HostAddress = http://localhost:5197
+
+GET {{OpenERPBuilderKit.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

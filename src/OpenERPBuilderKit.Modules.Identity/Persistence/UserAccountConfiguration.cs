@@ -1,0 +1,33 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using OpenERPBuilderKit.Modules.Identity.Domain;
+
+namespace OpenERPBuilderKit.Modules.Identity.Persistence;
+
+/// <summary>
+/// Provider-neutral EF Core configuration for <see cref="UserAccount"/>.
+/// </summary>
+internal sealed class UserAccountConfiguration : IEntityTypeConfiguration<UserAccount>
+{
+    public void Configure(EntityTypeBuilder<UserAccount> builder)
+    {
+        // Module naming is applied by ModuleDbContext: PostgreSQL "identity"."users", SQLite "identity_users".
+        builder.ToTable("users");
+
+        builder.HasKey(u => u.Id);
+
+        builder.Property(u => u.Email)
+            .IsRequired()
+            .HasMaxLength(320);
+
+        builder.HasIndex(u => u.Email)
+            .IsUnique();
+
+        builder.Property(u => u.DisplayName)
+            .IsRequired()
+            .HasMaxLength(200);
+
+        builder.Property(u => u.IsActive)
+            .IsRequired();
+    }
+}

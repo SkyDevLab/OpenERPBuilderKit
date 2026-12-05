@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!--
+    The host references every module, so all module assemblies are copied to the test output for inspection.
+    Reference new modules from the API only; ModuleCoverageTests fails if this output and the API's modules differ.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\OpenERPBuilderKit.Api\OpenERPBuilderKit.Api.csproj" />
+    <ProjectReference Include="..\..\src\OpenERPBuilderKit.Core\OpenERPBuilderKit.Core.csproj" />
+    <ProjectReference Include="..\..\src\OpenERPBuilderKit.Infrastructure\OpenERPBuilderKit.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\OpenERPBuilderKit.Modules.Identity\OpenERPBuilderKit.Modules.Identity.csproj" />
+  </ItemGroup>
+
+</Project>
