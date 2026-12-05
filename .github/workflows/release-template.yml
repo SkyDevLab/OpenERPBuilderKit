@@ -1,0 +1,134 @@
+name: Release Template to NuGet
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Optional NuGet package version (defaults to PackageVersion in csproj)'
+        required: false
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  validate:
+    name: Pack & Validate Template (.NET 10, SQLite + PostgreSQL)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Resolve package version
+        id: version
+        run: |
+          if [[ "${{ github.event_name }}" == "push" && "${{ github.ref_type }}" == "tag" ]]; then
+            RAW_VERSION="${GITHUB_REF_NAME#v}"
+            echo "package_version=$RAW_VERSION" >> "$GITHUB_OUTPUT"
+          elif [[ -n "${{ inputs.version }}" ]]; then
+            echo "package_version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "package_version=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pack OpenERPBuilderKit.Templates
+        run: |
+          VERSION_ARG=""
+          if [[ -n "${{ steps.version.outputs.package_version }}" ]]; then
+            VERSION_ARG="-p:PackageVersion=${{ steps.version.outputs.package_version }}"
+          fi
+          dotnet pack templates/OpenERPBuilderKit.Templates/OpenERPBuilderKit.Templates.csproj -c Release $VERSION_ARG -o artifacts/packages
+
+      - name: Install packaged template and validate generated solution
+        env:
+          PG_ADMIN: Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=postgres_ci_password
+          OPENERP_TEST_POSTGRES_CONNECTION: Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=postgres_ci_password
+          OPENERP_REQUIRE_POSTGRES_TESTS: 'true'
+        run: |
+          NUPKG_PATH=$(ls artifacts/packages/OpenERPBuilderKit.Templates.*.nupkg | head -n 1)
+          echo "Validating package: $NUPKG_PATH"
+          dotnet new install "$NUPKG_PATH"
+
+          WORK_DIR=$(mktemp -d)
+          dotnet new openerp -n MyBusinessERP -o "$WORK_DIR/MyBusinessERP"
+          cd "$WORK_DIR/MyBusinessERP"
+
+          dotnet restore
+          dotnet format MyBusinessERP.sln --verify-no-changes
+          dotnet build MyBusinessERP.sln -c Release --no-restore
+          dotnet test tests/MyBusinessERP.Tests.Unit -c Release --no-build
+          dotnet test tests/MyBusinessERP.Tests.Architecture -c Release --no-build
+          dotnet test tests/MyBusinessERP.Tests.Integration -c Release --no-build
+
+      - name: Upload validated package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openerp-template-nupkg
+          path: artifacts/packages/*.nupkg
+          if-no-files-found: error
+
+  publish:
+    name: Publish to NuGet.org (Trusted Publishing)
+    needs: validate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify NUGET_USER variable is configured
+        run: |
+          if [[ -z "${{ vars.NUGET_USER }}" ]]; then
+            echo "::error::Repository variable NUGET_USER is not set. Set Settings -> Secrets and variables -> Actions -> Variables -> NUGET_USER to your nuget.org profile username."
+            exit 1
+          fi
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download validated package artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: openerp-template-nupkg
+          path: artifacts/packages
+
+      - name: NuGet Login (OIDC)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Push package to NuGet.org
+        run: |
+          dotnet nuget push artifacts/packages/*.nupkg \
+            --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate

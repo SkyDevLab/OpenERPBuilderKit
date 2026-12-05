@@ -77,6 +77,21 @@ dotnet run --project src/MyBusinessERP.Api
 - **Release Workflow:** Tagging a release (`v1.0.0`) builds, tests, packs `OpenERPBuilderKit.Templates.<version>.nupkg`, attaches it to GitHub Releases, and (once explicitly approved) pushes to NuGet.org.
 - **Exact NuGet Publication Command (run only upon explicit release approval):**
 
+### Trusted Publishing (Recommended — GitHub Actions OIDC)
+
+Automated releases use `.github/workflows/release-template.yml` with **NuGet Trusted Publishing** (`NuGet/login@v1`), which exchanges a short-lived GitHub OIDC token for a temporary NuGet.org API key (no long-lived API key secrets required).
+
+One-time setup:
+
+1. **NuGet.org:** Go to **Account -> Trusted Publishing -> Add a new trusted publisher (GitHub)**:
+   - **Repository Owner:** `SkyDevLab`
+   - **Repository:** `OpenERPBuilderKit`
+   - **Workflow File:** `release-template.yml`
+2. **GitHub Repository Variable:** In **Settings -> Secrets and variables -> Actions -> Variables**, add `NUGET_USER` set to your exact NuGet.org profile username.
+3. **Trigger a Release:** Push a version tag (`git tag v1.0.0 && git push origin v1.0.0`) or run the **Release Template to NuGet** workflow via `workflow_dispatch`.
+
+### Manual Publish (Fallback)
+
 ```bash
 dotnet pack templates/OpenERPBuilderKit.Templates/OpenERPBuilderKit.Templates.csproj -c Release -o artifacts/packages
 dotnet nuget push artifacts/packages/OpenERPBuilderKit.Templates.1.0.0.nupkg \
