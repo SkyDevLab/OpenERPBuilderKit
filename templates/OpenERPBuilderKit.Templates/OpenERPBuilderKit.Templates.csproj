@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <PackageType>Template</PackageType>
     <PackageId>OpenERPBuilderKit.Templates</PackageId>
-    <PackageVersion>1.0.0</PackageVersion>
+    <PackageVersion>1.0.1</PackageVersion>
     <Title>OpenERPBuilderKit Solution Template</Title>
     <Authors>OpenERPBuilderKit Contributors</Authors>
     <Description>A production-oriented .NET 10 Modular Monolith ERP and CRM starter kit template with Identity, JWT/Refresh Token auth, RBAC, Inventory Management, EF Core 10 (SQLite &amp; PostgreSQL), and React + TypeScript frontend foundation.</Description>
