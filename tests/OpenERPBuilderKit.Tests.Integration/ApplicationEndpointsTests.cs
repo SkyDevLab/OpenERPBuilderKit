@@ -43,7 +43,7 @@ public sealed class ApplicationEndpointsTests : IClassFixture<ApiWebApplicationF
 
         var payload = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("identity", payload.GetProperty("module").GetString());
-        Assert.Equal("FoundationReady", payload.GetProperty("status").GetString());
+        Assert.Equal("AuthenticationAndRbacReady", payload.GetProperty("status").GetString());
     }
 
     [Theory]

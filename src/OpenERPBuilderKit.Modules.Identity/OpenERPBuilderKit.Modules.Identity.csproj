@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\OpenERPBuilderKit.Core\OpenERPBuilderKit.Core.csproj" />
     <ProjectReference Include="..\OpenERPBuilderKit.Infrastructure\OpenERPBuilderKit.Infrastructure.csproj" />
   </ItemGroup>

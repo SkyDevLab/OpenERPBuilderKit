@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenERPBuilderKit.Tests.Int
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenERPBuilderKit.Tests.Architecture", "tests\OpenERPBuilderKit.Tests.Architecture\OpenERPBuilderKit.Tests.Architecture.csproj", "{D523D33D-1D77-48C0-993F-0286B21E3C07}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenERPBuilderKit.Modules.Inventory", "src\OpenERPBuilderKit.Modules.Inventory\OpenERPBuilderKit.Modules.Inventory.csproj", "{947BF1CC-12CD-477E-A2AD-5C97962308AD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -115,6 +117,18 @@ Global
 		{D523D33D-1D77-48C0-993F-0286B21E3C07}.Release|x64.Build.0 = Release|Any CPU
 		{D523D33D-1D77-48C0-993F-0286B21E3C07}.Release|x86.ActiveCfg = Release|Any CPU
 		{D523D33D-1D77-48C0-993F-0286B21E3C07}.Release|x86.Build.0 = Release|Any CPU
+		{947BF1CC-12CD-477E-A2AD-5C97962308AD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{947BF1CC-12CD-477E-A2AD-5C97962308AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{947BF1CC-12CD-477E-A2AD-5C97962308AD}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{947BF1CC-12CD-477E-A2AD-5C97962308AD}.Debug|x64.Build.0 = Debug|Any CPU
+		{947BF1CC-12CD-477E-A2AD-5C97962308AD}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{947BF1CC-12CD-477E-A2AD-5C97962308AD}.Debug|x86.Build.0 = Debug|Any CPU
+		{947BF1CC-12CD-477E-A2AD-5C97962308AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{947BF1CC-12CD-477E-A2AD-5C97962308AD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{947BF1CC-12CD-477E-A2AD-5C97962308AD}.Release|x64.ActiveCfg = Release|Any CPU
+		{947BF1CC-12CD-477E-A2AD-5C97962308AD}.Release|x64.Build.0 = Release|Any CPU
+		{947BF1CC-12CD-477E-A2AD-5C97962308AD}.Release|x86.ActiveCfg = Release|Any CPU
+		{947BF1CC-12CD-477E-A2AD-5C97962308AD}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -127,5 +141,6 @@ Global
 		{D91DD3DE-F29B-4DC3-B76C-6EB05DA3FC33} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{6822688A-4123-403E-8728-2D6208B7F9E1} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{D523D33D-1D77-48C0-993F-0286B21E3C07} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{947BF1CC-12CD-477E-A2AD-5C97962308AD} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

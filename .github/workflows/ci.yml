@@ -107,3 +107,64 @@ jobs:
         with:
           name: test-results
           path: TestResults
+
+  template-package:
+    name: Pack & Validate .NET Template (.NET 10, SQLite + PostgreSQL)
+    needs: build-and-test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Pack OpenERPBuilderKit.Templates
+        run: dotnet pack templates/OpenERPBuilderKit.Templates/OpenERPBuilderKit.Templates.csproj -c Release -o artifacts/packages
+
+      - name: Install packaged template and validate generated solution
+        env:
+          OPENERP_TEST_POSTGRES_CONNECTION: ${{ env.PG_ADMIN }}
+          OPENERP_REQUIRE_POSTGRES_TESTS: 'true'
+        run: |
+          nupkg=$(find artifacts/packages -name 'OpenERPBuilderKit.Templates.*.nupkg' | head -n 1)
+          [ -n "$nupkg" ]
+          dotnet new install "$nupkg"
+          mkdir -p "${RUNNER_TEMP}/template-test"
+          cd "${RUNNER_TEMP}/template-test"
+          dotnet new openerp -n MyBusinessERP
+          cd MyBusinessERP
+          dotnet restore MyBusinessERP.sln
+          dotnet format MyBusinessERP.sln --verify-no-changes --no-restore
+          dotnet build MyBusinessERP.sln -c Release --no-restore
+          dotnet test tests/MyBusinessERP.Tests.Unit -c Release --no-build --logger "trx;LogFileName=gen-unit.trx" --results-directory "${GITHUB_WORKSPACE}/TestResultsGen"
+          dotnet test tests/MyBusinessERP.Tests.Architecture -c Release --no-build --logger "trx;LogFileName=gen-arch.trx" --results-directory "${GITHUB_WORKSPACE}/TestResultsGen"
+          dotnet test tests/MyBusinessERP.Tests.Integration -c Release --no-build --logger "trx;LogFileName=gen-int.trx" --results-directory "${GITHUB_WORKSPACE}/TestResultsGen"
+          if grep -l 'outcome="NotExecuted"' "${GITHUB_WORKSPACE}"/TestResultsGen/*.trx; then
+            echo "::error::Some generated-solution tests were skipped."
+            exit 1
+          fi
+
+      - name: Upload template package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: template-package
+          path: artifacts/packages/*.nupkg

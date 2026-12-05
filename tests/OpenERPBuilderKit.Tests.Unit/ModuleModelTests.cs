@@ -69,7 +69,7 @@ public sealed class ModuleModelTests
         }
 
         var index = Assert.Single(entity.GetIndexes());
-        Assert.Equal("IX_identity_users_Email", index.GetDatabaseName());
+        Assert.Equal("IX_identity_users_NormalizedEmail", index.GetDatabaseName());
     }
 
     [Fact]

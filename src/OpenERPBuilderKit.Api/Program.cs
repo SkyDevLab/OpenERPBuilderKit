@@ -6,7 +6,9 @@ using OpenERPBuilderKit.Api.Infrastructure;
 using OpenERPBuilderKit.Core.Modules;
 using OpenERPBuilderKit.Infrastructure.Modules;
 using OpenERPBuilderKit.Infrastructure.Persistence;
+using OpenERPBuilderKit.Infrastructure.Security;
 using OpenERPBuilderKit.Modules.Identity;
+using OpenERPBuilderKit.Modules.Inventory;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,14 +30,21 @@ if (builder.Environment.IsDevelopment())
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
+// CORS, ForwardedHeaders, HTTPS/HSTS hardening
+builder.Services.AddApiSecurityHardening(builder.Configuration);
+
 // OpenAPI
 builder.Services.AddOpenApi();
 
 // Database infrastructure (validates configuration and fails fast when it is missing)
 builder.Services.AddDatabaseInfrastructure(builder.Configuration);
 
+// Authorization & module permission policies
+builder.Services.AddPermissionAuthorization();
+
 // Modules (explicit registration, no reflection scanning). Each module registers its own DbContext.
 builder.Services.AddModule<IdentityModule>(builder.Configuration);
+builder.Services.AddModule<InventoryModule>(builder.Configuration);
 
 // Health checks: liveness never touches the database; readiness checks connectivity and pending migrations.
 builder.Services.AddHealthChecks()
@@ -43,6 +52,9 @@ builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
 
 var app = builder.Build();
+
+// Validate CORS and ReverseProxy security options eagerly at startup
+app.Services.ValidateApiSecurityOptions();
 
 // Apply pending module migrations on startup when configured (development default).
 // Production applies migrations out-of-band with EF migration bundles or idempotent scripts.
@@ -54,8 +66,30 @@ if (app.Services.GetRequiredService<IOptions<DatabaseOptions>>().Value.AutoMigra
 
 await app.InitializeModulesAsync();
 
+// 1. Exception handling
 app.UseExceptionHandler();
 
+// 2. Trusted reverse-proxy forwarded headers (only when explicitly configured)
+if (app.Services.GetRequiredService<IOptions<ReverseProxyOptions>>().Value.UseForwardedHeaders)
+{
+    app.UseForwardedHeaders();
+}
+
+// 3. HSTS and HTTPS redirection in non-development environments
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    if (app.Services.GetRequiredService<IOptions<ApiHostingSecurityOptions>>().Value.RequireHttpsRedirection)
+    {
+        app.UseHttpsRedirection();
+    }
+}
+
+// 4. Routing & 5. CORS
+app.UseRouting();
+app.UseCors(ApiSecurityExtensions.CorsPolicyName);
+
+// 6. Rate limiting, Authentication, and Authorization (via IdentityModule.ConfigureMiddleware)
 app.UseModuleMiddleware();
 
 if (app.Environment.IsDevelopment())
@@ -91,6 +125,7 @@ app.MapGet("/", (IEnumerable<ModuleDescriptor> modules) => Results.Ok(new
 .WithName("GetApplicationInfo")
 .WithTags("System");
 
+// 7. Module endpoints
 app.MapModuleEndpoints();
 
 app.Run();

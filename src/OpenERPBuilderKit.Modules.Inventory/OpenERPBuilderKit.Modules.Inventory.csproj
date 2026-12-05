@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\OpenERPBuilderKit.Core\OpenERPBuilderKit.Core.csproj" />
+    <ProjectReference Include="..\OpenERPBuilderKit.Infrastructure\OpenERPBuilderKit.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="OpenERPBuilderKit.Tests.Unit" />
+    <InternalsVisibleTo Include="OpenERPBuilderKit.Tests.Integration" />
+    <InternalsVisibleTo Include="OpenERPBuilderKit.Tests.Architecture" />
+  </ItemGroup>
+
+</Project>

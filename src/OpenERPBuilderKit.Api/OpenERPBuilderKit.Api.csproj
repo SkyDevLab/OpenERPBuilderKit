@@ -12,6 +12,7 @@
     <ProjectReference Include="..\OpenERPBuilderKit.Core\OpenERPBuilderKit.Core.csproj" />
     <ProjectReference Include="..\OpenERPBuilderKit.Infrastructure\OpenERPBuilderKit.Infrastructure.csproj" />
     <ProjectReference Include="..\OpenERPBuilderKit.Modules.Identity\OpenERPBuilderKit.Modules.Identity.csproj" />
+    <ProjectReference Include="..\OpenERPBuilderKit.Modules.Inventory\OpenERPBuilderKit.Modules.Inventory.csproj" />
   </ItemGroup>
 
 </Project>

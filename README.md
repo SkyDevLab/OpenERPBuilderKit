@@ -6,7 +6,8 @@
 **OpenERPBuilderKit** is an open-source .NET ERP and CRM Starter Kit designed to help developers and businesses build, customize, deploy, and extend ERP and CRM applications without reimplementing core business infrastructure from scratch.
 
 > **Project Status: Early Development**
-> OpenERPBuilderKit is currently in its **initial repository foundation** phase. Documentation, architecture, and design decisions are being established ahead of core implementation. Features listed below represent the **planned** architecture and roadmap—no ERP, CRM, or UI modules are implemented yet.
+> OpenERPBuilderKit has completed **Milestone 2.1 (Core Application Infrastructure)**, **Milestone 3.1 (Inventory Management)**, and **Milestone 4 (Identity, Authentication, RBAC & API Security Hardening)** on .NET 10, with SQLite and PostgreSQL support, module-owned persistence, and automated unit, architecture, and integration tests.
+> See [Security & Deployment Hardening](docs/security/README.md) for production configuration requirements (JWT signing keys, CORS, HTTPS, and reverse proxies). React Dashboard, Purchasing, Sales/CRM, Docker, and Templates are planned in upcoming milestones.
 
 ---
 
@@ -47,13 +48,14 @@ OpenERPBuilderKit solves this by providing a well-structured starter kit and tem
 - **Small and Medium Businesses (SMBs)** seeking a self-hosted, customizable alternative to proprietary SaaS ERPs.
 - **Engineering Teams** looking for a practical reference architecture for an ASP.NET Core Modular Monolith paired with a React + TypeScript frontend.
 
-## Planned Features
+## Implemented & Planned Features
 
-The following capabilities are planned on the [Roadmap](ROADMAP.md) (none are implemented yet):
+### Implemented
+- **Modular Monolith Core & Persistence**: Explicit module registration (`IModule` / `IWebModule`), module-owned `ModuleDbContext`, SQLite & PostgreSQL provider-specific migrations, health checks (`/health`, `/health/live`, `/health/ready`), OpenAPI, and architecture boundary tests.
+- **Inventory Management**: Products, categories, units of measure (with decimal precision enforcement), warehouses, storage locations, opening stock, receipts, issues, adjustments, atomic transfers & reversals, idempotency keys, immutable movement ledger, and balance reconciliation. See [Inventory Docs](docs/modules/inventory/domain-design.md).
 
+### Planned
 - **ERP & CRM Starter Templates**: `dotnet new` and Visual Studio templates to scaffold new solutions quickly.
-- **Modular Monolith Architecture**: Isolated business modules with explicit public contracts and enforced dependency boundaries.
-- **Inventory Management**: Products, warehouses, stock movements, and stock level tracking.
 - **Purchasing & Supplier Management**: Suppliers, purchase orders, receiving, and basic payables workflows.
 - **Sales & Customer Management (CRM)**: Customers, leads/opportunities, quotes, sales orders, and interaction history.
 - **Authentication & Authorization**: User management, role-based access control (RBAC), and module-level permissions.

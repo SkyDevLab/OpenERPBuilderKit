@@ -33,7 +33,7 @@ public sealed class ModuleRegistrationTests
         Assert.IsType<IdentityModule>(module);
         Assert.Equal("identity", descriptor.Name);
         Assert.Equal("Identity & Access", descriptor.DisplayName);
-        Assert.Equal(new Version(0, 1, 0), descriptor.Version);
+        Assert.Equal(new Version(0, 2, 0), descriptor.Version);
     }
 
     [Fact]

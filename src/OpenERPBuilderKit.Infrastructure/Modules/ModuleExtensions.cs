@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using OpenERPBuilderKit.Core.Modules;
+using OpenERPBuilderKit.Core.Security;
 
 namespace OpenERPBuilderKit.Infrastructure.Modules;
 
@@ -32,6 +34,11 @@ public static class ModuleExtensions
 
         services.AddSingleton<IModule>(module);
         services.AddSingleton(descriptor);
+
+        if (module is IPermissionProvider permissionProvider)
+        {
+            services.TryAddEnumerable(ServiceDescriptor.Singleton<IPermissionProvider>(permissionProvider));
+        }
 
         module.ConfigureServices(services, configuration);
 

@@ -20,14 +20,28 @@ internal sealed class UserAccountConfiguration : IEntityTypeConfiguration<UserAc
             .IsRequired()
             .HasMaxLength(320);
 
-        builder.HasIndex(u => u.Email)
+        builder.Property(u => u.NormalizedEmail)
+            .IsRequired()
+            .HasMaxLength(320);
+
+        builder.HasIndex(u => u.NormalizedEmail)
             .IsUnique();
 
         builder.Property(u => u.DisplayName)
             .IsRequired()
             .HasMaxLength(200);
 
+        builder.Property(u => u.PasswordHash)
+            .HasMaxLength(512);
+
+        builder.Property(u => u.SecurityStamp)
+            .IsRequired()
+            .HasMaxLength(64);
+
         builder.Property(u => u.IsActive)
+            .IsRequired();
+
+        builder.Property(u => u.AccessFailedCount)
             .IsRequired();
     }
 }

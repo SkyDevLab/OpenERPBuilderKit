@@ -1,0 +1,87 @@
+# Template & NuGet Distribution Guide
+
+**OpenERPBuilderKit** is packaged as a `.NET` project template (`OpenERPBuilderKit.Templates`, short name `openerp`) without duplicating source code: `.template.config/template.json` sits at the repository root and [OpenERPBuilderKit.Templates.csproj](../../templates/OpenERPBuilderKit.Templates/OpenERPBuilderKit.Templates.csproj) packs the reusable solution (`src/`, `tests/`, `docs/`, `eng/`, `frontend/`, build configuration) into `content/`.
+
+---
+
+## 1. Prerequisites
+
+- **.NET 10 SDK** (`10.0.x`)
+- **Node.js 20+ & npm** *(optional — only needed if building/running `frontend/`)*
+- **PostgreSQL 17** *(optional — SQLite is the default local database)*
+
+---
+
+## 2. Installing & Creating a Project
+
+### From NuGet.org *(once published)*
+```bash
+dotnet new install OpenERPBuilderKit.Templates
+dotnet new openerp -n MyBusinessERP
+cd MyBusinessERP
+```
+
+### From a Local `.nupkg` or Source Checkout
+```bash
+# From local .nupkg
+dotnet pack templates/OpenERPBuilderKit.Templates/OpenERPBuilderKit.Templates.csproj -c Release -o artifacts/packages
+dotnet new install ./artifacts/packages/OpenERPBuilderKit.Templates.1.0.0.nupkg
+
+# Or directly from the repository root
+dotnet new install .
+
+# Generate a new solution
+dotnet new openerp -n MyBusinessERP
+cd MyBusinessERP
+```
+
+### Updating & Uninstalling
+```bash
+dotnet new update
+dotnet new uninstall OpenERPBuilderKit.Templates
+```
+
+---
+
+## 3. Generated Folder Structure & Differences from Source Repo
+
+The generated `MyBusinessERP/` directory includes:
+- `MyBusinessERP.sln`, `Directory.Build.props`, `Directory.Packages.props`, `dotnet-tools.json`
+- `src/MyBusinessERP.{Core,Infrastructure,Modules.Identity,Modules.Inventory,Api}` (with all namespaces and migrations preserved)
+- `tests/MyBusinessERP.Tests.{Unit,Architecture,Integration}`
+- `frontend/` (React + TypeScript foundation, excluding `node_modules` and `dist`)
+- `eng/ci/migrations.sh` and `docs/`
+
+Excluded from generated projects: `.git/`, `.github/`, `templates/`, `samples/`, `bin/`, `obj/`, `node_modules/`, `dist/`, `TestResults/`, `artifacts/`, and local `*.db` files.
+
+---
+
+## 4. Building, Running & Testing the Generated Solution
+
+```bash
+dotnet restore
+dotnet format --verify-no-changes
+dotnet build -c Release
+dotnet test -c Release
+dotnet run --project src/MyBusinessERP.Api
+```
+
+- See [Security & Deployment Hardening](../security/README.md) for JWT signing keys, initial admin provisioning, CORS, and reverse-proxy configuration.
+- **Troubleshooting:** If `dotnet new openerp` fails with an existing template conflict, run `dotnet new uninstall OpenERPBuilderKit.Templates` (or `dotnet new uninstall .`) first, then reinstall.
+
+---
+
+## 5. Distribution & Release Publishing
+
+- **Versioning:** Semantic Versioning (`MAJOR.MINOR.PATCH`) matching OpenERPBuilderKit releases, starting at `1.0.0`.
+- **Release Workflow:** Tagging a release (`v1.0.0`) builds, tests, packs `OpenERPBuilderKit.Templates.<version>.nupkg`, attaches it to GitHub Releases, and (once explicitly approved) pushes to NuGet.org.
+- **Exact NuGet Publication Command (run only upon explicit release approval):**
+
+```bash
+dotnet pack templates/OpenERPBuilderKit.Templates/OpenERPBuilderKit.Templates.csproj -c Release -o artifacts/packages
+dotnet nuget push artifacts/packages/OpenERPBuilderKit.Templates.1.0.0.nupkg \
+  --api-key <NUGET_API_KEY> \
+  --source https://api.nuget.org/v3/index.json
+```
+
+- **Backward Compatibility:** Generated solutions own their code independently; template updates apply only to newly generated projects.

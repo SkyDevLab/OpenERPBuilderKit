@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json.schemastore.org/template",
+  "author": "OpenERPBuilderKit Contributors",
+  "classifications": [
+    "Web",
+    "WebAPI",
+    "Solution",
+    "ERP",
+    "CRM"
+  ],
+  "identity": "OpenERPBuilderKit.Solution",
+  "name": "OpenERPBuilderKit",
+  "shortName": "openerp",
+  "description": "Production-oriented .NET 10 Modular Monolith ERP & CRM Starter Kit with Identity, RBAC, Inventory Management, EF Core 10 (SQLite/PostgreSQL), and React + TypeScript frontend foundation.",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "OpenERPBuilderKit",
+  "preferNameDirectory": true,
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "exclude": [
+            ".git/**",
+            ".github/**",
+            ".vs/**",
+            ".idea/**",
+            ".template.config/**",
+            "**/bin/**",
+            "**/obj/**",
+            "frontend/node_modules/**",
+            "frontend/dist/**",
+            "TestResults/**",
+            "artifacts/**",
+            "templates/**",
+            "samples/**",
+            "**/*.db",
+            "**/*.db-shm",
+            "**/*.db-wal",
+            "**/*.sqlite",
+            "**/*.sqlite3",
+            "**/*.user",
+            "**/*.nupkg",
+            "**/*.snupkg",
+            "appsettings.Development.local.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "primaryOutputs": [
+    {
+      "path": "OpenERPBuilderKit.sln"
+    }
+  ]
+}

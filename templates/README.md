@@ -1,10 +1,7 @@
 # Templates
 
-> **Status:** Planned (Milestone 8: Template Packaging).
+This directory contains the NuGet template package project:
 
-This directory will contain `dotnet new` template definitions (`.template.config/template.json`) and project/solution scaffolding for **OpenERPBuilderKit**.
+- [OpenERPBuilderKit.Templates.csproj](OpenERPBuilderKit.Templates/OpenERPBuilderKit.Templates.csproj) — Packages the repository root ([.template.config/template.json](../../.template.config/template.json)) as `OpenERPBuilderKit.Templates` (`dotnet new openerp`) without duplicating source files.
 
-Planned template options include:
-- Solution & project naming
-- Database provider selection (SQLite / PostgreSQL)
-- Optional ERP and CRM module selection
+See [Template & NuGet Distribution Guide](../docs/templates/README.md) for installation, packing, and validation instructions.
