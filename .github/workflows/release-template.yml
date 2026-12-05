@@ -100,15 +100,9 @@ jobs:
     name: Publish to NuGet.org (Trusted Publishing)
     needs: validate
     runs-on: ubuntu-latest
+    environment: nuget-release
 
     steps:
-      - name: Verify NUGET_USER variable is configured
-        run: |
-          if [[ -z "${{ vars.NUGET_USER }}" ]]; then
-            echo "::error::Repository variable NUGET_USER is not set. Set Settings -> Secrets and variables -> Actions -> Variables -> NUGET_USER to your nuget.org profile username."
-            exit 1
-          fi
-
       - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
@@ -124,7 +118,7 @@ jobs:
         id: login
         uses: NuGet/login@v1
         with:
-          user: ${{ vars.NUGET_USER }}
+          user: ${{ vars.NUGET_USER || 'SuryaPratap29' }}
 
       - name: Push package to NuGet.org
         run: |

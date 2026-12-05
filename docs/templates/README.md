@@ -84,10 +84,13 @@ Automated releases use `.github/workflows/release-template.yml` with **NuGet Tru
 One-time setup:
 
 1. **NuGet.org:** Go to **Account -> Trusted Publishing -> Add a new trusted publisher (GitHub)**:
+   - **Package Owner:** Your NuGet.org username (default `SuryaPratap29`, overridable via `NUGET_USER` variable)
+   - **Glob Patterns and Packages:** `OpenERPBuilderKit.Templates` (or `OpenERPBuilderKit.*`)
    - **Repository Owner:** `SkyDevLab`
    - **Repository:** `OpenERPBuilderKit`
    - **Workflow File:** `release-template.yml`
-2. **GitHub Repository Variable:** In **Settings -> Secrets and variables -> Actions -> Variables**, add `NUGET_USER` set to your exact NuGet.org profile username.
+   - **Environment:** `nuget-release`
+2. **GitHub Environment (Optional Protection):** Create the `nuget-release` environment in **Settings -> Environments** if you want manual approval gates before publishing.
 3. **Trigger a Release:** Push a version tag (`git tag v1.0.0 && git push origin v1.0.0`) or run the **Release Template to NuGet** workflow via `workflow_dispatch`.
 
 ### Manual Publish (Fallback)
