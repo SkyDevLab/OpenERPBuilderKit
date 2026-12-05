@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
@@ -41,6 +43,7 @@ public sealed class PostgresIdentityTests : IClassFixture<PostgresDatabaseFixtur
 
         var services = new ServiceCollection();
         services.AddLogging();
+        services.AddSingleton<IHostEnvironment>(new TestHostEnvironment());
         services.AddPermissionAuthorization();
         services.AddDatabaseInfrastructure(configuration);
         services.AddModule<IdentityModule>(configuration);
@@ -167,5 +170,13 @@ public sealed class PostgresIdentityTests : IClassFixture<PostgresDatabaseFixtur
 
         Assert.Single(outcomes, ok => ok);
         Assert.Single(outcomes, ok => !ok);
+    }
+
+    private sealed class TestHostEnvironment : IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = Environments.Development;
+        public string ApplicationName { get; set; } = "OpenERPBuilderKit.Tests.Integration";
+        public string ContentRootPath { get; set; } = AppContext.BaseDirectory;
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
     }
 }
