@@ -600,6 +600,136 @@ section {
   color: var(--blue);
 }
 
+/* API & Config Tables */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.panel-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  color: var(--navy);
+}
+
+.panel-subtitle {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.endpoint-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.endpoint-list li {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  font-size: 0.88rem;
+}
+
+.endpoint-list li strong {
+  display: block;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+
+.perm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.perm-tag {
+  font-family: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+  font-size: 0.76rem;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: rgba(11, 102, 195, 0.09);
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  text-align: left;
+}
+
+.spec-table th,
+.spec-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.spec-table thead th {
+  background: var(--surface-alt);
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.spec-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.docs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.doc-link-card {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.doc-link-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--blue);
+}
+
+.doc-link-card h4 {
+  margin: 0 0 6px;
+  color: var(--navy);
+  font-size: 1rem;
+}
+
+.doc-link-card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
 /* Footer */
 footer {
   background: var(--navy);
@@ -643,6 +773,8 @@ footer {
 @media (max-width: 920px) {
   .hero-grid,
   .grid-3,
+  .grid-2,
+  .docs-grid,
   .steps-grid,
   .roadmap-list {
     grid-template-columns: 1fr;

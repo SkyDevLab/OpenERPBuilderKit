@@ -28,8 +28,10 @@
       <nav class="nav-links" aria-label="Main navigation">
         <a href="#features">Features</a>
         <a href="#architecture">Architecture</a>
+        <a href="#api-surface">API &amp; RBAC</a>
         <a href="#quickstart">Quick Start</a>
-        <a href="#roadmap">Roadmap</a>
+        <a href="#configuration">Config &amp; CI</a>
+        <a href="#docs">Docs</a>
       </nav>
 
       <div class="nav-actions">
@@ -68,7 +70,7 @@
           </h1>
           <p class="hero-subtitle">
             OpenERPBuilderKit gives .NET teams a production-oriented ERP &amp; CRM foundation out of the box:
-            strict module boundaries, Identity &amp; RBAC, Inventory Management, EF Core 10 for SQLite &amp; PostgreSQL,
+            strict module boundaries, Identity &amp; RBAC, Inventory Management, EF Core 10 for SQLite &amp; PostgreSQL 17,
             and a React + TypeScript frontend.
           </p>
 
@@ -106,7 +108,7 @@
 <span class="cmd-prompt">$ </span>cd MyBusinessERP
 <span class="cmd-prompt">$ </span>dotnet build
 <span class="cmd-prompt">$ </span>dotnet test
-<span class="cmd-out">Passed! Unit (92) &bull; Architecture (20) &bull; Integration (SQLite + PostgreSQL)</span></code></pre>
+<span class="cmd-out">Passed! Unit (92) &bull; Architecture (20) &bull; Integration (SQLite + PostgreSQL 17)</span></code></pre>
           </div>
         </div>
 
@@ -223,13 +225,16 @@
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-database">
             Database Providers
           </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-frontend">
+            Frontend Auth &amp; RBAC
+          </button>
         </div>
 
         <div id="tab-structure" class="tab-panel active">
           <pre><code>MyBusinessERP/
 ├── src/
 │   ├── MyBusinessERP.Core/               # Shared primitives &amp; IPermissionProvider contracts
-│   ├── MyBusinessERP.Infrastructure/     # ModuleDbContext, permission policies, migrator
+│   ├── MyBusinessERP.Infrastructure/     # ModuleDbContext, PermissionCatalog, migrator
 │   ├── MyBusinessERP.Modules.Identity/   # Users, roles, JWT, refresh tokens, audit log
 │   ├── MyBusinessERP.Modules.Inventory/  # Warehouses, products, stock engine &amp; ledger
 │   └── MyBusinessERP.Api/                # ASP.NET Core 10 host, OpenAPI, health &amp; security
@@ -244,13 +249,13 @@
           <pre><code>// Modules declare their own permissions without referencing Identity
 public sealed class InventoryPermissions : IPermissionProvider
 {
-    public const string ReadCatalog = "inventory.catalog.read";
-    public const string AdjustStock = "inventory.stock.adjust";
+    public const string ReadCatalog = "inventory.products.read";
+    public const string TransferStock = "inventory.stock.transfer";
     // ...
 }
 
 // Endpoints enforce module permissions declaratively
-group.MapPost("/stock/transfer", TransferAsync)
+group.MapPost("/transfers", TransferAsync)
      .RequirePermission(InventoryPermissions.TransferStock);</code></pre>
         </div>
 
@@ -271,10 +276,99 @@ group.MapPost("/stock/transfer", TransferAsync)
   }
 }</code></pre>
         </div>
+
+        <div id="tab-frontend" class="tab-panel">
+          <pre><code>// frontend/src/auth/PermissionGate.tsx
+&lt;PermissionGate permission="inventory.stock.read" fallback={&lt;AccessDeniedPage /&gt;}&gt;
+  &lt;InventoryPlaceholderPage /&gt;
+&lt;/PermissionGate&gt;
+
+// httpClient automatically refreshes access tokens via HttpOnly cookie on 401
+const profile = await identityApi.getMe();</code></pre>
+        </div>
       </div>
     </section>
 
-    <section id="quickstart">
+    <section id="api-surface">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">API &amp; Permission Surface</span>
+          <h2>20 Granular Permissions Across Identity &amp; Inventory</h2>
+          <p>
+            Every endpoint is protected by declarative permission policies and verified by architecture tests.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel-card">
+            <h3>Identity Module (<code>/api/v1/identity</code>)</h3>
+            <p class="panel-subtitle">JWT Bearer auth, rotating refresh tokens, user lifecycle, and RBAC.</p>
+            <ul class="endpoint-list">
+              <li>
+                <strong>Authentication &amp; Session</strong>
+                <code>POST /auth/login</code>, <code>POST /auth/refresh</code>, <code>POST /auth/refresh/token</code>,
+                <code>POST /auth/logout</code>, <code>POST /auth/forgot-password</code>, <code>POST /auth/reset-password</code>
+              </li>
+              <li>
+                <strong>Current User &amp; Health</strong>
+                <code>GET /me</code>, <code>POST /me/change-password</code>, <code>GET /status</code>
+              </li>
+              <li>
+                <strong>User &amp; Role Administration</strong>
+                <code>GET/POST /users</code>, <code>POST /users/{id}/activate</code>, <code>POST /users/{id}/deactivate</code>,
+                <code>PUT /users/{id}/roles</code>, <code>GET/POST/PUT /roles</code>, <code>PUT /roles/{id}/permissions</code>,
+                <code>GET /permissions</code>
+              </li>
+            </ul>
+            <div class="perm-tags" aria-label="Identity permissions">
+              <span class="perm-tag">identity.users.read</span>
+              <span class="perm-tag">identity.users.manage</span>
+              <span class="perm-tag">identity.roles.read</span>
+              <span class="perm-tag">identity.roles.manage</span>
+              <span class="perm-tag">identity.roles.assign</span>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>Inventory Module (<code>/api/inventory</code>)</h3>
+            <p class="panel-subtitle">Catalog, warehousing, concurrency-safe stock engine, and ledger.</p>
+            <ul class="endpoint-list">
+              <li>
+                <strong>Catalog &amp; Precision UoM</strong>
+                <code>GET/POST/PUT/DELETE /categories</code>, <code>/units</code>, <code>/products</code>
+              </li>
+              <li>
+                <strong>Warehouses &amp; Storage Locations</strong>
+                <code>GET/POST/PUT/DELETE /warehouses</code>, <code>/warehouses/{warehouseId}/locations</code>,
+                <code>GET/PUT/DELETE /locations/{id}</code>
+              </li>
+              <li>
+                <strong>Stock Balances, Movements &amp; Transfers</strong>
+                <code>GET /stock</code>, <code>GET /stock/{productId}</code>, <code>GET /stock/reconciliation</code>,
+                <code>GET /movements</code>, <code>POST /opening-stock</code>, <code>POST /receipts</code>,
+                <code>POST /issues</code>, <code>POST /adjustments</code>, <code>POST /transfers</code>,
+                <code>POST /transfers/{transferGroupId}/reverse</code>
+              </li>
+            </ul>
+            <div class="perm-tags" aria-label="Inventory permissions">
+              <span class="perm-tag">inventory.products.*</span>
+              <span class="perm-tag">inventory.categories.*</span>
+              <span class="perm-tag">inventory.units.*</span>
+              <span class="perm-tag">inventory.warehouses.*</span>
+              <span class="perm-tag">inventory.stock.read</span>
+              <span class="perm-tag">inventory.stock.open</span>
+              <span class="perm-tag">inventory.stock.receive</span>
+              <span class="perm-tag">inventory.stock.issue</span>
+              <span class="perm-tag">inventory.stock.adjust</span>
+              <span class="perm-tag">inventory.stock.transfer</span>
+              <span class="perm-tag">inventory.stock.reverse</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="arch-section">
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Quick Start</span>
@@ -308,6 +402,57 @@ dotnet run --project src/MyBusinessERP.Api</code></pre>
 npm install
 npm run dev</code></pre>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="configuration">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Configuration &amp; Quality Gates</span>
+          <h2>Production Hardening &amp; Automated Verification</h2>
+          <p>
+            No hardcoded credentials, strict startup validation, and full PostgreSQL 17 CI coverage.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Configuration / Gate</th>
+                <th>Local Development (SQLite)</th>
+                <th>Production (PostgreSQL 17)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>Database:Provider</code></td>
+                <td><code>Sqlite</code></td>
+                <td><code>PostgreSQL</code></td>
+              </tr>
+              <tr>
+                <td><code>Identity:Jwt:SigningKey</code></td>
+                <td>Ephemeral signing key in <code>Development</code></td>
+                <td>Required &ge; 32 chars (fail-fast startup check)</td>
+              </tr>
+              <tr>
+                <td><strong>Health &amp; Migrations</strong></td>
+                <td><code>/health/live</code>, <code>/health/ready</code></td>
+                <td>Idempotent SQL scripts + migration bundles double-applied in CI</td>
+              </tr>
+              <tr>
+                <td><strong>Automated Test Suite</strong></td>
+                <td>92 Unit + 20 Architecture + 80 SQLite Integration</td>
+                <td>All 94 Integration tests (0 skipped) against live PostgreSQL 17</td>
+              </tr>
+              <tr>
+                <td><strong>API Security</strong></td>
+                <td>CORS dev origin + OpenAPI at <code>/openapi/v1.json</code></td>
+                <td>CORS allowlist, HTTPS/HSTS, trusted <code>ForwardedHeaders</code></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -370,6 +515,80 @@ npm run dev</code></pre>
             </div>
             <span class="status-badge status-next">Planned</span>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="docs">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Documentation &amp; ADRs</span>
+          <h2>Deep-Dive Architecture &amp; Module Guides</h2>
+          <p>
+            Every major design decision is documented in Architecture Decision Records and module specs.
+          </p>
+        </div>
+
+        <div class="docs-grid">
+          <a
+            class="doc-link-card"
+            href="https://github.com/SkyDevLab/OpenERPBuilderKit/tree/main/docs/decisions"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <h4>Architecture Decision Records</h4>
+            <p>ADRs 0001&ndash;0010 covering module persistence, Inventory concurrency, JWT rotation, and RBAC.</p>
+          </a>
+
+          <a
+            class="doc-link-card"
+            href="https://github.com/SkyDevLab/OpenERPBuilderKit/blob/main/docs/security/README.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <h4>Security &amp; Deployment Guide</h4>
+            <p>Signing keys, CORS allowlists, HTTPS/HSTS, reverse proxies, and admin bootstrap.</p>
+          </a>
+
+          <a
+            class="doc-link-card"
+            href="https://github.com/SkyDevLab/OpenERPBuilderKit/blob/main/docs/modules/inventory/domain-design.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <h4>Inventory Domain &amp; API Spec</h4>
+            <p>Entities, precision rules, stock movement ledger, and REST endpoint contracts.</p>
+          </a>
+
+          <a
+            class="doc-link-card"
+            href="https://github.com/SkyDevLab/OpenERPBuilderKit/blob/main/docs/architecture/frontend.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <h4>Frontend Architecture</h4>
+            <p>React + TypeScript + Vite layout, typed API client, and permission-gated routing.</p>
+          </a>
+
+          <a
+            class="doc-link-card"
+            href="https://github.com/SkyDevLab/OpenERPBuilderKit/blob/main/docs/templates/README.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <h4>Template &amp; NuGet Guide</h4>
+            <p>Packing, local testing, NuGet Trusted Publishing (OIDC), and symbol customization.</p>
+          </a>
+
+          <a
+            class="doc-link-card"
+            href="https://github.com/SkyDevLab/OpenERPBuilderKit/blob/main/ROADMAP.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <h4>Full Milestone Roadmap</h4>
+            <p>Detailed status of completed milestones and upcoming ERP, CRM, and Docker deliverables.</p>
+          </a>
         </div>
       </div>
     </section>

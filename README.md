@@ -4,131 +4,213 @@
 
 # OpenERPBuilderKit
 
-[![Status: Early Development](https://img.shields.io/badge/status-early%20development-orange.svg)](#project-status)
+[![NuGet](https://img.shields.io/nuget/v/OpenERPBuilderKit.Templates.svg?color=0b66c3&label=NuGet%20Template)](https://www.nuget.org/packages/OpenERPBuilderKit.Templates)
+[![CI](https://github.com/SkyDevLab/OpenERPBuilderKit/actions/workflows/ci.yml/badge.svg)](https://github.com/SkyDevLab/OpenERPBuilderKit/actions/workflows/ci.yml)
+[![Website](https://img.shields.io/badge/Website-GitHub%20Pages-0d9468.svg)](https://skydevlab.github.io/OpenERPBuilderKit/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**OpenERPBuilderKit** is an open-source .NET ERP and CRM Starter Kit designed to help developers and businesses build, customize, deploy, and extend ERP and CRM applications without reimplementing core business infrastructure from scratch.
+**OpenERPBuilderKit** is a production-oriented, open-source **.NET 10 Modular Monolith** ERP and CRM starter kit and `dotnet new` project template. It provides strict module boundaries, multi-provider EF Core 10 persistence (SQLite + PostgreSQL 17), Identity & RBAC, Inventory Management, a React + TypeScript frontend foundation, and automated architecture/integration test suites out of the box.
 
-> **Project Status: Early Development**
-> OpenERPBuilderKit has completed **Milestone 2.1 (Core Application Infrastructure)**, **Milestone 3.1 (Inventory Management)**, and **Milestone 4 (Identity, Authentication, RBAC & API Security Hardening)** on .NET 10, with SQLite and PostgreSQL support, module-owned persistence, and automated unit, architecture, and integration tests.
-> See [Security & Deployment Hardening](docs/security/README.md) for production configuration requirements (JWT signing keys, CORS, HTTPS, and reverse proxies). React Dashboard, Purchasing, Sales/CRM, Docker, and Templates are planned in upcoming milestones.
+- **Website:** https://skydevlab.github.io/OpenERPBuilderKit/
+- **NuGet Package:** [`OpenERPBuilderKit.Templates`](https://www.nuget.org/packages/OpenERPBuilderKit.Templates)
+- **Repository:** https://github.com/SkyDevLab/OpenERPBuilderKit
 
 ---
 
 ## Table of Contents
 
-- [Project Vision](#project-vision)
-- [Problem Being Solved](#problem-being-solved)
-- [Intended Users](#intended-users)
-- [Planned Features](#planned-features)
-- [Technology Stack](#technology-stack)
-- [Architecture Overview](#architecture-overview)
-- [Installation Vision](#installation-vision)
+- [Quick Start (`dotnet new openerp`)](#quick-start-dotnet-new-openerp)
+- [Implemented Modules & Features](#implemented-modules--features)
+- [Solution Architecture](#solution-architecture)
+- [API & Permission Surface](#api--permission-surface)
+- [Configuration & Database Providers](#configuration--database-providers)
+- [Frontend Foundation (`frontend/`)](#frontend-foundation-frontend)
+- [Testing & Quality Gates](#testing--quality-gates)
+- [Documentation & ADRs](#documentation--adrs)
 - [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [License](#license)
+- [Contributing & License](#contributing--license)
 
 ---
 
-## Project Vision
+## Quick Start (`dotnet new openerp`)
 
-OpenERPBuilderKit aims to provide a clean, opinionated, and extensible foundation for modern business applications on the .NET platform. Rather than forcing teams into rigid SaaS platforms or overly complex distributed systems, it offers a **modular monolith** starter kit that can be run locally, self-hosted via Docker, and customized directly in C# and TypeScript.
+### Prerequisites
 
-## Problem Being Solved
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [Node.js 20+](https://nodejs.org/) *(only required when running or building `frontend/`)*
+- PostgreSQL 17 *(optional for local dev — SQLite is configured out of the box)*
 
-Building custom ERP or CRM software typically forces teams to repeatedly solve the same foundational problems:
-
-- Multi-module domain organization without tight coupling or premature microservices.
-- Role-based authentication, permissions, and auditability.
-- Consistent REST APIs with OpenAPI documentation and a modern admin dashboard.
-- Flexible database support for both local/lightweight deployments (SQLite) and production workloads (PostgreSQL).
-- Repeatable project scaffolding and self-hosted deployment.
-
-OpenERPBuilderKit solves this by providing a well-structured starter kit and template ecosystem with clear architectural boundaries from day one.
-
-## Intended Users
-
-- **.NET Developers & Software Consultancies** building bespoke ERP/CRM solutions for clients.
-- **Small and Medium Businesses (SMBs)** seeking a self-hosted, customizable alternative to proprietary SaaS ERPs.
-- **Engineering Teams** looking for a practical reference architecture for an ASP.NET Core Modular Monolith paired with a React + TypeScript frontend.
-
-## Implemented & Planned Features
-
-### Implemented
-- **Modular Monolith Core & Persistence**: Explicit module registration (`IModule` / `IWebModule`), module-owned `ModuleDbContext`, SQLite & PostgreSQL provider-specific migrations, health checks (`/health`, `/health/live`, `/health/ready`), OpenAPI, and architecture boundary tests.
-- **Inventory Management**: Products, categories, units of measure (with decimal precision enforcement), warehouses, storage locations, opening stock, receipts, issues, adjustments, atomic transfers & reversals, idempotency keys, immutable movement ledger, and balance reconciliation. See [Inventory Docs](docs/modules/inventory/domain-design.md).
-
-### Planned
-- **ERP & CRM Starter Templates**: `dotnet new` and Visual Studio templates to scaffold new solutions quickly.
-- **Purchasing & Supplier Management**: Suppliers, purchase orders, receiving, and basic payables workflows.
-- **Sales & Customer Management (CRM)**: Customers, leads/opportunities, quotes, sales orders, and interaction history.
-- **Authentication & Authorization**: User management, role-based access control (RBAC), and module-level permissions.
-- **Modern React Administration Dashboard**: Responsive TypeScript SPA consuming the backend REST API.
-- **Local / Self-Hosted Deployment & Docker Support**: First-class Docker Compose configurations for local and on-premises hosting.
-
-## Technology Stack
-
-| Layer | Planned Technology |
-| --- | --- |
-| **Backend** | ASP.NET Core 10 / C# |
-| **Frontend** | React + TypeScript |
-| **ORM** | Entity Framework Core |
-| **Databases** | PostgreSQL (production) & SQLite (local/dev) |
-| **API** | REST + OpenAPI |
-| **Architecture** | Modular Monolith |
-| **Deployment** | Docker & Docker Compose |
-| **Testing** | xUnit |
-
-## Architecture Overview
-
-OpenERPBuilderKit is designed as a **Modular Monolith**:
-
-- **Single Deployable Host**: All modules run within a single ASP.NET Core host process, simplifying development, debugging, transactions, and self-hosted deployment.
-- **Strict Module Boundaries**: Each business domain (e.g., Inventory, Purchasing, Sales/CRM, Identity) lives in its own module with internal domain/data layers and a minimal public contract.
-- **Decoupled Frontend**: The React + TypeScript administration dashboard communicates exclusively via documented REST + OpenAPI endpoints.
-- **Database Flexibility**: Entity Framework Core supports both SQLite for zero-friction local development and PostgreSQL for production environments.
-
-For full details, see the [Architecture Overview](docs/architecture/README.md) and [Architecture Decision Records](docs/decisions/README.md).
-
-## Installation Vision
-
-Once the core infrastructure and template packages are implemented, the intended getting-started experience will look like:
+### 1. Install the Template from NuGet.org
 
 ```bash
-# Future vision (not yet available)
 dotnet new install OpenERPBuilderKit.Templates
-dotnet new openerp -n MyCompany.Erp
-cd MyCompany.Erp
-docker compose up
 ```
 
-Until Milestone 2 (Core Application Infrastructure) and Milestone 8 (Template Packaging) are completed, there are no installable packages or runnable templates.
+### 2. Scaffold Your ERP Solution
+
+```bash
+dotnet new openerp -n MyBusinessERP
+cd MyBusinessERP
+```
+
+### 3. Restore, Build, and Run Tests
+
+```bash
+dotnet restore
+dotnet build -c Release
+dotnet test -c Release
+```
+
+### 4. Run the API Host
+
+```bash
+dotnet run --project src/MyBusinessERP.Api
+```
+
+### 5. Run the React + TypeScript Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+---
+
+## Implemented Modules & Features
+
+### 1. Modular Monolith Core & Persistence
+- **Explicit Module Registration:** Modules implement `IModule` / `IWebModule` (`src/OpenERPBuilderKit.Core` and `src/OpenERPBuilderKit.Infrastructure`).
+- **Module-Owned `ModuleDbContext`:** Each module owns its entities, EF Core configurations, schema isolation, and separate migration history table ([ADR-0006](docs/decisions/0006-module-owned-persistence.md)).
+- **Dual Database Support:** First-class SQLite (local/dev) and PostgreSQL 17 (production) provider-specific migrations and validated idempotent SQL scripts ([ADR-0007](docs/decisions/0007-production-configuration-and-migrations.md)).
+- **Observability & Health:** `/health`, `/health/live`, and `/health/ready` (reports pending EF Core migrations).
+
+### 2. Identity, Authentication & RBAC (`OpenERPBuilderKit.Modules.Identity`)
+- **JWT + Rotating Refresh Tokens:** Short-lived JWT Bearer access tokens paired with SHA-256-hashed opaque refresh tokens (`HttpOnly` cookie for browsers + opt-in `/auth/refresh/token` for non-browser clients) and token-replay detection ([ADR-0009](docs/decisions/0009-jwt-and-refresh-token-authentication.md)).
+- **Module-Owned Permissions:** Modules declare permissions via `IPermissionProvider` without circular dependencies on Identity, synchronized into the database with obsolete-permission soft-marking ([ADR-0010](docs/decisions/0010-module-owned-permission-registration.md)).
+- **Authorization & Security Hardening:** Declarative `.RequirePermission(...)` endpoint policies, `SecurityStamp` cache invalidation, account lockout, security audit logs, safe initial admin bootstrap, CORS allowlists, HTTPS/HSTS, and trusted `ForwardedHeaders`.
+
+### 3. Inventory Management (`OpenERPBuilderKit.Modules.Inventory`)
+- **Catalog & Warehousing:** Product categories, products, units of measure (with decimal precision enforcement), warehouses, and storage locations.
+- **Stock Engine & Immutable Ledger:** Opening stock, receipts, issues, adjustments, atomic inter-location/inter-warehouse transfers, and compensating transfer reversals ([ADR-0008](docs/decisions/0008-inventory-stock-balance-and-concurrency.md)).
+- **Concurrency & Idempotency:** Optimistic concurrency with conflict retry on concurrent first-time `StockBalance` creation, database-level non-negative constraints, `StockOperationIdempotency`, and balance reconciliation.
+
+### 4. React + TypeScript Frontend (`frontend/`)
+- **Clean Architecture:** Built with React, TypeScript, Vite, and React Router ([Frontend Architecture](docs/architecture/frontend.md)).
+- **Auth & RBAC Integration:** Typed `httpClient` with automatic refresh-token retry, `AuthContext`, `ProtectedRoute`, and `PermissionGate` for permission-aware navigation and UI controls.
+
+### 5. `.NET` Template Packaging (`OpenERPBuilderKit.Templates`)
+- Distributed on NuGet.org (`dotnet new openerp`) with clean `sourceName` symbol replacement, `.editorconfig` compliance (`dotnet format --verify-no-changes`), and automated CI + NuGet Trusted Publishing (OIDC). See [Template & NuGet Guide](docs/templates/README.md).
+
+---
+
+## Solution Architecture
+
+```text
+OpenERPBuilderKit/
+├── src/
+│   ├── OpenERPBuilderKit.Core/               # Domain abstractions, IPermissionProvider, validation
+│   ├── OpenERPBuilderKit.Infrastructure/     # ModuleDbContext, PermissionCatalog, migrator
+│   ├── OpenERPBuilderKit.Modules.Identity/   # Auth, JWT/Refresh tokens, RBAC, audit logs
+│   ├── OpenERPBuilderKit.Modules.Inventory/  # Catalog, warehouses, stock engine & ledger
+│   └── OpenERPBuilderKit.Api/                # ASP.NET Core 10 host, OpenAPI, security hardening
+├── frontend/                                 # React + TypeScript + Vite administration SPA
+├── tests/
+│   ├── OpenERPBuilderKit.Tests.Unit/         # Domain, permission & service unit tests
+│   ├── OpenERPBuilderKit.Tests.Architecture/ # Module isolation & endpoint auth rules
+│   └── OpenERPBuilderKit.Tests.Integration/  # SQLite & PostgreSQL 17 integration tests
+├── templates/OpenERPBuilderKit.Templates/    # NuGet template package definition
+├── website/                                  # Static documentation & landing site (GitHub Pages)
+└── docs/                                     # Architecture docs, module specs, security & ADRs
+```
+
+---
+
+## API & Permission Surface
+
+### Identity Module (`/api/v1/identity`)
+- **Authentication & Session:** `POST /auth/login`, `POST /auth/refresh`, `POST /auth/refresh/token`, `POST /auth/logout`, `POST /auth/forgot-password`, `POST /auth/reset-password`
+- **Current User:** `GET /me`, `POST /me/change-password`, `GET /status`
+- **Administration:** `/users` (`GET`, `POST`, `activate`, `deactivate`, `PUT /roles`), `/roles` (`GET`, `POST`, `PUT`, `PUT /permissions`), `GET /permissions`
+- **Permissions (`IdentityPermissions`):** `identity.users.read`, `identity.users.manage`, `identity.roles.read`, `identity.roles.manage`, `identity.roles.assign`
+
+### Inventory Module (`/api/inventory`)
+- **Catalog:** `/categories`, `/units`, `/products` (`GET`, `POST`, `PUT`, `DELETE`)
+- **Warehousing:** `/warehouses`, `/warehouses/{warehouseId}/locations`, `/locations/{id}`
+- **Stock & Ledger:** `GET /stock`, `GET /stock/{productId}`, `GET /stock/reconciliation`, `GET /movements`, `POST /opening-stock`, `POST /receipts`, `POST /issues`, `POST /adjustments`, `POST /transfers`, `POST /transfers/{transferGroupId}/reverse`
+- **Permissions (`InventoryPermissions`):** `inventory.products.{read,manage}`, `inventory.categories.{read,manage}`, `inventory.units.{read,manage}`, `inventory.warehouses.{read,manage}`, `inventory.stock.{read,open,receive,issue,adjust,transfer,reverse}`
+
+---
+
+## Configuration & Database Providers
+
+| Setting | Local Development (`SQLite`) | Production (`PostgreSQL`) |
+| --- | --- | --- |
+| `Database:Provider` | `Sqlite` | `PostgreSQL` |
+| `Database:ConnectionString` | `Data Source=openerp.dev.db` | `Host=...;Port=5432;Database=...;Username=...;Password=...` |
+| `Identity:Jwt:SigningKey` | Ephemeral key in `Development` | Required ≥ 32 chars (fail-fast in Production) |
+
+See [Security & Deployment Hardening](docs/security/README.md) for reverse-proxy, CORS, HTTPS/HSTS, and initial administrator bootstrap configuration.
+
+---
+
+## Frontend Foundation (`frontend/`)
+
+```bash
+cd frontend
+npm ci
+npm test
+npm run build
+```
+
+Set `VITE_API_BASE_URL` (see `frontend/.env.example`) when pointing the Vite dev server or production build at a separate API origin.
+
+---
+
+## Testing & Quality Gates
+
+The CI pipeline (`.github/workflows/ci.yml`) enforces:
+- `dotnet format OpenERPBuilderKit.sln --verify-no-changes`
+- `dotnet build OpenERPBuilderKit.sln -c Release` (0 warnings / 0 errors)
+- `OpenERPBuilderKit.Tests.Unit` (domain & service logic)
+- `OpenERPBuilderKit.Tests.Architecture` (module isolation & endpoint `.RequirePermission(...)` enforcement)
+- `OpenERPBuilderKit.Tests.Integration` (SQLite + mandatory PostgreSQL 17 container tests with 0 skipped tests)
+- Idempotent PostgreSQL migration script generation & double-apply validation
+- Template pack, `dotnet new openerp` generation, and full test pass on the generated solution
+
+---
+
+## Documentation & ADRs
+
+- [Architecture Decision Records (ADRs)](docs/decisions/README.md) (`0001`–`0010`)
+- [Security & Deployment Hardening](docs/security/README.md)
+- [Frontend Architecture](docs/architecture/frontend.md)
+- [Inventory Domain, Business Rules & API Spec](docs/modules/inventory/domain-design.md)
+- [Template & NuGet Distribution Guide](docs/templates/README.md)
+
+---
 
 ## Roadmap
 
-Development is organized into 10 milestones:
+| Milestone | Scope | Status |
+| --- | --- | --- |
+| **1–2.1** | Repository foundation, Core, Infrastructure, PostgreSQL & SQLite migrations | Done |
+| **3–3.1** | Inventory Management module, ledger, concurrency & idempotency | Done |
+| **4–4.4** | Identity, JWT/Refresh tokens, RBAC, Inventory auth & API hardening | Done |
+| **5.0** | React + TypeScript frontend foundation (`frontend/`) | Done |
+| **8–9** | `OpenERPBuilderKit.Templates` NuGet packaging & Trusted Publishing | Done |
+| **Next** | Inventory UI screens, Purchasing, Sales/CRM modules, Docker Compose, VS integration | Planned |
 
-1. **Repository Foundation** *(Current)*
-2. **Core Application Infrastructure**
-3. **Authentication and Permissions**
-4. **Dashboard**
-5. **ERP Modules**
-6. **CRM Modules**
-7. **Docker and Local Deployment**
-8. **Template Packaging**
-9. **NuGet Publication**
-10. **Visual Studio Integration**
+See [ROADMAP.md](ROADMAP.md) for the full milestone breakdown.
 
-See [ROADMAP.md](ROADMAP.md) for detailed milestone breakdowns.
+---
 
-## Contributing
+## Contributing & License
 
-Contributions, architectural feedback, and issue reports are welcome! Please read:
+Contributions, bug reports, and architecture feedback are welcome!
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on proposing changes and submitting pull requests.
-- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations.
-- [SECURITY.md](SECURITY.md) for reporting security vulnerabilities.
+- [CONTRIBUTING.md](CONTRIBUTING.md)
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- [SECURITY.md](SECURITY.md)
 
-## License
-
-This project is licensed under the [MIT License](LICENSE) (subject to final maintainer approval).
+Licensed under the [MIT License](LICENSE).
