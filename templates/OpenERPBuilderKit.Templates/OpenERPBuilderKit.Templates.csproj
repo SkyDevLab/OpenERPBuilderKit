@@ -30,7 +30,7 @@
     <Content Include="..\..\LICENSE" Pack="true" PackagePath="content/" />
     <Content Include="override\.editorconfig" Pack="true" PackagePath="content/" />
     <Content Include="..\..\**"
-             Exclude="..\..\LICENSE;..\..\.editorconfig;..\..\.git\**;..\..\.github\**;..\..\.vs\**;..\..\.idea\**;..\..\**\bin\**;..\..\**\obj\**;..\..\frontend\node_modules\**;..\..\frontend\dist\**;..\..\TestResults\**;..\..\artifacts\**;..\..\templates\**;..\..\samples\**;..\..\**\*.db;..\..\**\*.db-shm;..\..\**\*.db-wal;..\..\**\*.sqlite;..\..\**\*.sqlite3;..\..\**\*.user;..\..\**\*.nupkg;..\..\**\*.snupkg"
+             Exclude="..\..\LICENSE;..\..\.editorconfig;..\..\.git\**;..\..\.github\**;..\..\.vs\**;..\..\.idea\**;..\..\**\bin\**;..\..\**\obj\**;..\..\frontend\node_modules\**;..\..\frontend\dist\**;..\..\TestResults\**;..\..\artifacts\**;..\..\templates\**;..\..\samples\**;..\..\website\**;..\..\**\*.db;..\..\**\*.db-shm;..\..\**\*.db-wal;..\..\**\*.sqlite;..\..\**\*.sqlite3;..\..\**\*.user;..\..\**\*.nupkg;..\..\**\*.snupkg"
              Pack="true"
              PackagePath="content/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
